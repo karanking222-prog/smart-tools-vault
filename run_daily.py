@@ -45,7 +45,11 @@ def call_ai(prompt):
         for model in ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash"]:
             try:
                 endpoint = make_url(gem_host, "v1beta", "models", f"{model}:generateContent?key={GEMINI_API_KEY}")
-                r = requests.post(endpoint, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=45)
+                payload = {
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.5}
+                }
+                r = requests.post(endpoint, json=payload, timeout=45)
                 if r.status_code == 200:
                     return r.json()["candidates"][0]["content"]["parts"][0]["text"]
                 print(f"Gemini {model} status:", r.status_code, r.text[:160])
@@ -62,7 +66,13 @@ def call_ai(prompt):
                     if not any(x in mid for x in ["whisper", "guard", "tts", "embed", "vision"]):
                         candidates.append(mid)
             for model_id in candidates[:3]:
-                r = requests.post(make_url(groq_host, "openai", "v1", "chat", "completions"), headers=headers, json={"model": model_id, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=45)
+                payload = {
+                    "model": model_id,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "response_format": {"type": "json_object"},
+                    "temperature": 0.5
+                }
+                r = requests.post(make_url(groq_host, "openai", "v1", "chat", "completions"), headers=headers, json=payload, timeout=45)
                 if r.status_code == 200:
                     return r.json()["choices"][0]["message"]["content"]
                 print(f"Groq {model_id} status:", r.status_code, r.text[:160])
@@ -73,7 +83,8 @@ def call_ai(prompt):
 def extract_json(raw):
     raw = raw.strip()
     m = re.search(r"\{.*\}", raw, re.DOTALL)
-    return json.loads(m.group(0)) if m else json.loads(raw)
+    txt = m.group(0) if m else raw
+    return json.loads(txt, strict=False)
 
 def build_xlsx(filepath, spec):
     wb = Workbook()
@@ -138,6 +149,7 @@ def main():
         f"You are a senior UK & European freelance finance & remote-work tool builder. "
         f"Create ONE brand-new single-purpose micro-calculator AND a matching Excel spreadsheet template for UK/EU freelancers, contractors, or remote workers (use GBP £ or EUR €). "
         f"Do NOT repeat any of these already-built tools: {used_titles}. "
+        "Keep html_inputs and js_logic single-line strings with no unescaped newlines. "
         "Return ONLY valid JSON with keys: slug, title, subtitle, html_inputs, js_logic (must define function runCalc() that sets #res display='block' and innerHTML), "
         "sheet_name, headers (list of 3 strings), rows (list of 3-4 rows with Excel formulas), promo_hook (2-sentence Telegram post)."
     )
