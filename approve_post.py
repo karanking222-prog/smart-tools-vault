@@ -1,6 +1,5 @@
 import os
 import json
-from datetime import datetime, timezone
 import requests
 
 TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN", "").strip()
@@ -8,10 +7,13 @@ TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "").strip()
 TG_CHANNEL_ID = os.environ.get("TG_CHANNEL_ID", "").strip()
 GUMROAD_URL = os.environ.get("GUMROAD_URL", "").strip()
 
-def u(s):
-    return "https" + chr(58) + chr(47) + chr(47) + s
+SLASH = chr(47)
+COLON = chr(58)
 
-SITE_BASE = u("karanking222-prog.github.io/smart-tools-vault")
+def make_url(*parts):
+    return "https" + COLON + SLASH + SLASH + SLASH.join(parts)
+
+SITE_BASE = make_url("karanking222-prog.github.io", "smart-tools-vault")
 
 def load_json(path, default):
     if os.path.exists(path):
@@ -26,7 +28,7 @@ def save_json(path, data):
 def check_yes_approval():
     if not TG_BOT_TOKEN or not TG_CHAT_ID:
         return False
-    r = requests.get(u(f"api.telegram.org/bot{TG_BOT_TOKEN}/getUpdates"), timeout=20)
+    r = requests.get(make_url("api.telegram.org", f"bot{TG_BOT_TOKEN}", "getUpdates"), timeout=20)
     if r.status_code != 200:
         return False
     updates = r.json().get("result", [])
@@ -40,7 +42,7 @@ def check_yes_approval():
         if chat_id == str(TG_CHAT_ID) and text == "YES":
             approved = True
     if max_update_id is not None:
-        requests.get(u(f"api.telegram.org/bot{TG_BOT_TOKEN}/getUpdates?offset={max_update_id + 1}"), timeout=15)
+        requests.get(make_url("api.telegram.org", f"bot{TG_BOT_TOKEN}", f"getUpdates?offset={max_update_id + 1}"), timeout=15)
     return approved
 
 def rebuild_index_and_rss(tools):
@@ -143,14 +145,14 @@ def main():
             f"Download the Matching Excel (.xlsx) Template ($0+):\n{gumroad}"
         )
         requests.post(
-            u(f"api.telegram.org/bot{TG_BOT_TOKEN}/sendMessage"),
+            make_url("api.telegram.org", f"bot{TG_BOT_TOKEN}", "sendMessage"),
             json={"chat_id": TG_CHANNEL_ID, "text": channel_post},
             timeout=20
         )
 
     if TG_BOT_TOKEN and TG_CHAT_ID:
         requests.post(
-            u(f"api.telegram.org/bot{TG_BOT_TOKEN}/sendMessage"),
+            make_url("api.telegram.org", f"bot{TG_BOT_TOKEN}", "sendMessage"),
             json={"chat_id": TG_CHAT_ID, "text": f"PUBLISHED LIVE: {pending['title']}\n{pending['live_url']}"},
             timeout=20
         )
