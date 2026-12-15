@@ -64,12 +64,7 @@ def call_ai(prompt):
                     if "llama" in m["id"] and "guard" not in m["id"]:
                         model_id = m["id"]
                         break
-            r = requests.post(
-                make_url(groq_host, "openai", "v1", "chat", "completions"),
-                headers=headers,
-                json={"model": model_id, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6},
-                timeout=45
-            )
+            r = requests.post(make_url(groq_host, "openai", "v1", "chat", "completions"), headers=headers, json={"model": model_id, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=45)
             if r.status_code == 200:
                 return r.json()["choices"][0]["message"]["content"]
             else:
@@ -166,8 +161,8 @@ def main():
         print("A tool is already pending approval. Skipping generation.")
         return
 
-    history = load_json("history.json", {"tools": list()})
-    used_titles = [t["title"] for t in history.get("tools", list())]
+    history = load_json("history.json", {"tools": []})
+    used_titles = [t["title"] for t in history.get("tools", [])]
 
     prompt = f"""You are a senior UK & European freelance finance & remote-work tool builder.
 Create ONE brand-new single-purpose micro-calculator AND a matching Excel spreadsheet template for UK/EU freelancers, contractors, or remote workers (use GBP £ or EUR €).
@@ -219,11 +214,11 @@ Return ONLY valid JSON with these exact keys:
     save_json("pending_post.json", pending_data)
 
     if TG_BOT_TOKEN and TG_CHAT_ID:
-        msg = (
-            f"NEW SMART DESK TOOL READY FOR APPROVAL\n\n"
-            f"Tool: {spec['title']}\n"
-            f"Summary: {spec['subtitle']}\n"
-            f"Excel File: {xlsx_rel}\n\n"
-            f"Reply YES to publish live to GitHub Pages, post to your Telegram Channel, and update RSS."
-        )
+        msg = f"NEW SMART DESK TOOL READY FOR APPROVAL\n\nTool: {spec['title']}\nSummary: {spec['subtitle']}\nExcel File: {xlsx_rel}\n\nReply YES to publish live to GitHub Pages, post to your Telegram Channel, and update RSS."
         tg_endpoint = make_url(host("api", "telegram", "org"), f"bot{TG_BOT_TOKEN}", "sendMessage")
+        r = requests.post(tg_endpoint, json={"chat_id": TG_CHAT_ID, "text": msg}, timeout=20)
+        print("Telegram status:", r.status_code, r.text)
+
+    print("Generated pending tool:", slug)
+
+main()
