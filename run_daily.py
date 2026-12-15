@@ -43,7 +43,7 @@ def call_ai(prompt):
     groq_host = host("api", "groq", "com")
 
     if GEMINI_API_KEY:
-        for model in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+        for model in ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash"]:
             try:
                 endpoint = make_url(gem_host, "v1beta", "models", f"{model}:generateContent?key={GEMINI_API_KEY}")
                 r = requests.post(endpoint, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=45)
@@ -58,17 +58,18 @@ def call_ai(prompt):
         try:
             headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
             models_r = requests.get(make_url(groq_host, "openai", "v1", "models"), headers=headers, timeout=20)
-            model_id = "llama-3.3-70b-versatile"
+            candidates = []
             if models_r.status_code == 200:
                 for m in models_r.json().get("data", []):
-                    if "llama" in m["id"] and "guard" not in m["id"]:
-                        model_id = m["id"]
-                        break
-            r = requests.post(make_url(groq_host, "openai", "v1", "chat", "completions"), headers=headers, json={"model": model_id, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=45)
-            if r.status_code == 200:
-                return r.json()["choices"][0]["message"]["content"]
-            else:
-                print("Groq status:", r.status_code, r.text[:200])
+                    mid = m["id"]
+                    if not any(x in mid for x in ["whisper", "guard", "tts", "embed", "vision"]):
+                        candidates.append(mid)
+            for model_id in candidates[:3]:
+                r = requests.post(make_url(groq_host, "openai", "v1", "chat", "completions"), headers=headers, json={"model": model_id, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=45)
+                if r.status_code == 200:
+                    return r.json()["choices"][0]["message"]["content"]
+                else:
+                    print(f"Groq {model_id} status:", r.status_code, r.text[:200])
         except Exception as e:
             print("Groq error:", e)
     raise RuntimeError("All AI providers failed.")
@@ -216,9 +217,3 @@ Return ONLY valid JSON with these exact keys:
     if TG_BOT_TOKEN and TG_CHAT_ID:
         msg = f"NEW SMART DESK TOOL READY FOR APPROVAL\n\nTool: {spec['title']}\nSummary: {spec['subtitle']}\nExcel File: {xlsx_rel}\n\nReply YES to publish live to GitHub Pages, post to your Telegram Channel, and update RSS."
         tg_endpoint = make_url(host("api", "telegram", "org"), f"bot{TG_BOT_TOKEN}", "sendMessage")
-        r = requests.post(tg_endpoint, json={"chat_id": TG_CHAT_ID, "text": msg}, timeout=20)
-        print("Telegram status:", r.status_code, r.text)
-
-    print("Generated pending tool:", slug)
-
-main()
