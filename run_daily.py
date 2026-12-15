@@ -15,11 +15,18 @@ GUMROAD_URL = os.environ.get("GUMROAD_URL", "").strip()
 
 SLASH = chr(47)
 COLON = chr(58)
+DOT = chr(46)
 
-def make_url(*parts):
-    return "https" + COLON + SLASH + SLASH + SLASH.join(parts)
+def host(*labels):
+    return DOT.join(labels)
 
-SITE_BASE = make_url("karanking222-prog.github.io", "smart-tools-vault")
+def make_url(domain, *parts):
+    clean_domain = domain.replace("https" + COLON + SLASH + SLASH, "")
+    if parts:
+        return "https" + COLON + SLASH + SLASH + clean_domain + SLASH + SLASH.join(parts)
+    return "https" + COLON + SLASH + SLASH + clean_domain
+
+SITE_BASE = make_url(host("karanking222-prog", "github", "io"), "smart-tools-vault")
 
 def load_json(path, default):
     if os.path.exists(path):
@@ -32,10 +39,13 @@ def save_json(path, data):
         json.dump(data, f, indent=2)
 
 def call_ai(prompt):
+    gem_host = host("generativelanguage", "googleapis", "com")
+    groq_host = host("api", "groq", "com")
+
     if GEMINI_API_KEY:
         for model in ["gemini-2.5-flash", "gemini-2.0-flash"]:
             try:
-                endpoint = make_url("https://googleapis.com", "v1beta", "models", f"{model}:generateContent?key={GEMINI_API_KEY}")
+                endpoint = make_url(gem_host, "v1beta", "models", f"{model}:generateContent?key={GEMINI_API_KEY}")
                 r = requests.post(endpoint, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=45)
                 if r.status_code == 200:
                     data = r.json()
@@ -47,7 +57,7 @@ def call_ai(prompt):
     if GROQ_API_KEY:
         try:
             headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
-            models_r = requests.get(make_url("https://groq.com", "openai", "v1", "models"), headers=headers, timeout=20)
+            models_r = requests.get(make_url(groq_host, "openai", "v1", "models"), headers=headers, timeout=20)
             model_id = "llama-3.3-70b-versatile"
             if models_r.status_code == 200:
                 for m in models_r.json().get("data", []):
@@ -55,7 +65,7 @@ def call_ai(prompt):
                         model_id = m["id"]
                         break
             r = requests.post(
-                make_url("https://groq.com", "openai", "v1", "chat", "completions"),
+                make_url(groq_host, "openai", "v1", "chat", "completions"),
                 headers=headers,
                 json={"model": model_id, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6},
                 timeout=45
@@ -203,8 +213,8 @@ Return ONLY valid JSON with these exact keys:
         "promo_hook": spec["promo_hook"],
         "html_path": html_rel,
         "xlsx_path": xlsx_rel,
-        "live_url": make_url("karanking222-prog.github.io", "smart-tools-vault", "tools", f"{slug}.html"),
-        "xlsx_url": make_url("karanking222-prog.github.io", "smart-tools-vault", "templates", f"{slug}.xlsx")
+        "live_url": make_url(host("karanking222-prog", "github", "io"), "smart-tools-vault", "tools", f"{slug}.html"),
+        "xlsx_url": make_url(host("karanking222-prog", "github", "io"), "smart-tools-vault", "templates", f"{slug}.xlsx")
     }
     save_json("pending_post.json", pending_data)
 
@@ -217,11 +227,4 @@ Return ONLY valid JSON with these exact keys:
             f"Reply YES to publish live to GitHub Pages, post to your Telegram Channel, and update RSS."
         )
         requests.post(
-            make_url("api.telegram.org", f"bot{TG_BOT_TOKEN}", "sendMessage"),
-            json={"chat_id": TG_CHAT_ID, "text": msg},
-            timeout=20
-        )
-    print("Generated pending tool:", slug)
-
-if __name__ == "__main__":
-    main()
+            make_url(host("api", "telegram", "org"), f"bot{TG_BOT_TOKEN}", "sendMessage"),
