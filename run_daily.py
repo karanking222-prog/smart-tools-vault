@@ -166,8 +166,8 @@ def main():
         print("A tool is already pending approval. Skipping generation.")
         return
 
-    history = load_json("history.json", {"tools": []})
-    used_titles = [t["title"] for t in history.get("tools", [])]
+    history = load_json("history.json", {"tools": list()})
+    used_titles = [t["title"] for t in history.get("tools", list())]
 
     prompt = f"""You are a senior UK & European freelance finance & remote-work tool builder.
 Create ONE brand-new single-purpose micro-calculator AND a matching Excel spreadsheet template for UK/EU freelancers, contractors, or remote workers (use GBP £ or EUR €).
@@ -226,5 +226,4 @@ Return ONLY valid JSON with these exact keys:
             f"Excel File: {xlsx_rel}\n\n"
             f"Reply YES to publish live to GitHub Pages, post to your Telegram Channel, and update RSS."
         )
-        requests.post(
-            make_url(host("api", "telegram", "org"), f"bot{TG_BOT_TOKEN}", "sendMessage"),
+        tg_endpoint = make_url(host("api", "telegram", "org"), f"bot{TG_BOT_TOKEN}", "sendMessage")
