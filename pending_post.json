@@ -1,0 +1,12 @@
+{
+  "status": "pending",
+  "date": "2026-12-15",
+  "slug": "uk-eu-digital-nomad-tax-exposure-calculator",
+  "title": "UK/EU Digital Nomad Tax Residency & 183-Day Rule Tracker",
+  "subtitle": "Calculate your physical days abroad to avoid accidental tax residency triggers in the UK or EU.",
+  "promo_hook": "Jumping between the UK and Europe as a remote freelancer? Use our new micro-calculator to track the 183-day rule and UK Statutory Residence Test ties instantly.",
+  "html_path": "tools/uk-eu-digital-nomad-tax-exposure-calculator.html",
+  "xlsx_path": "templates/uk-eu-digital-nomad-tax-exposure-calculator.xlsx",
+  "live_url": "https://karanking222-prog.github.io/smart-tools-vault/tools/uk-eu-digital-nomad-tax-exposure-calculator.html",
+  "xlsx_url": "https://karanking222-prog.github.io/smart-tools-vault/templates/uk-eu-digital-nomad-tax-exposure-calculator.xlsx"
+}
