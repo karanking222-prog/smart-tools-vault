@@ -13,10 +13,13 @@ TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "").strip()
 GUMROAD_URL = os.environ.get("GUMROAD_URL", "").strip()
 
-def u(s):
-    return "https" + chr(58) + chr(47) + chr(47) + s
+SLASH = chr(47)
+COLON = chr(58)
 
-SITE_BASE = u("karanking222-prog.github.io/smart-tools-vault")
+def make_url(*parts):
+    return "https" + COLON + SLASH + SLASH + SLASH.join(parts)
+
+SITE_BASE = make_url("karanking222-prog.github.io", "smart-tools-vault")
 
 def load_json(path, default):
     if os.path.exists(path):
@@ -32,17 +35,19 @@ def call_ai(prompt):
     if GEMINI_API_KEY:
         for model in ["gemini-2.5-flash", "gemini-2.0-flash"]:
             try:
-                endpoint = u(f"https://googleapis.com{model}:generateContent?key={GEMINI_API_KEY}")
+                endpoint = make_url("https://googleapis.com", "v1beta", "models", f"{model}:generateContent?key={GEMINI_API_KEY}")
                 r = requests.post(endpoint, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=45)
                 if r.status_code == 200:
                     data = r.json()
                     return data["candidates"][0]["content"]["parts"][0]["text"]
+                else:
+                    print(f"Gemini {model} status:", r.status_code, r.text[:200])
             except Exception as e:
                 print("Gemini error:", e)
     if GROQ_API_KEY:
         try:
             headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
-            models_r = requests.get(u("https://groq.com"), headers=headers, timeout=20)
+            models_r = requests.get(make_url("https://groq.com", "openai", "v1", "models"), headers=headers, timeout=20)
             model_id = "llama-3.3-70b-versatile"
             if models_r.status_code == 200:
                 for m in models_r.json().get("data", []):
@@ -50,13 +55,15 @@ def call_ai(prompt):
                         model_id = m["id"]
                         break
             r = requests.post(
-                u("https://groq.com"),
+                make_url("https://groq.com", "openai", "v1", "chat", "completions"),
                 headers=headers,
                 json={"model": model_id, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6},
                 timeout=45
             )
             if r.status_code == 200:
                 return r.json()["choices"][0]["message"]["content"]
+            else:
+                print("Groq status:", r.status_code, r.text[:200])
         except Exception as e:
             print("Groq error:", e)
     raise RuntimeError("All AI providers failed.")
@@ -80,7 +87,7 @@ def build_xlsx(filepath, spec):
     ws["A2"] = spec["subtitle"]
     ws["A2"].font = Font(italic=True, size=10, color="475569")
 
-    headers = spec.get("headers", ["Item", "Input / Rate", "Formula Output"])
+    headers = spec.get("headers", ["Item", "Input", "Output"])
     for col_idx, h in enumerate(headers, start=1):
         cell = ws.cell(row=4, column=col_idx, value=h)
         cell.fill = header_fill
@@ -99,7 +106,7 @@ def build_xlsx(filepath, spec):
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
     wb.save(filepath)
 
-def build_html(spec, xlsx_rel_path):
+def build_html(spec):
     gumroad = GUMROAD_URL or SITE_BASE
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -124,7 +131,7 @@ def build_html(spec, xlsx_rel_path):
 </style>
 </head>
 <body>
-<div class="nav"><a href="../index.html">&larr; All Smart Desk Tools &amp; Templates</a></div>
+<div class="nav"><a href="..{SLASH}index.html">&larr; All Smart Desk Tools &amp; Templates</a></div>
 <div class="card">
   <h1>{spec['title']}</h1>
   <p class="sub">{spec['subtitle']}</p>
@@ -161,10 +168,10 @@ Return ONLY valid JSON with these exact keys:
   "slug": "short-kebab-case-slug",
   "title": "Clear UK/EU Calculator Title",
   "subtitle": "One crisp sentence explaining what this calculates for UK/EU remote workers.",
-  "html_inputs": "<label for='a'>...</label><input id='a' type='number' value='...'>...",
-  "js_logic": "function runCalc() {{ const a = parseFloat(document.getElementById('a').value)||0; ... const out = document.getElementById('res'); out.style.display='block'; out.innerHTML = '...'; }}",
+  "html_inputs": "<label for='a'>Input A</label><input id='a' type='number' value='100'>",
+  "js_logic": "function runCalc() {{ const a = parseFloat(document.getElementById('a').value)||0; const out = document.getElementById('res'); out.style.display='block'; out.innerHTML = 'Result: ' + a; }}",
   "sheet_name": "Tracker",
-  "headers": ["Category", "Amount (£/€)", "Formula / Notes"],
+  "headers": ["Category", "Amount", "Formula"],
   "rows": [
     ["Sample Row 1", 1000, "=B5*0.20"],
     ["Sample Row 2", 500, "=B6*0.20"],
@@ -177,12 +184,12 @@ Return ONLY valid JSON with these exact keys:
     slug = re.sub(r"[^a-z0-9\-]", "", spec["slug"].lower()) or f"tool-{int(time.time())}"
     spec["slug"] = slug
 
-    html_rel = f"tools/{slug}.html"
-    xlsx_rel = f"templates/{slug}.xlsx"
+    html_rel = f"tools{SLASH}{slug}.html"
+    xlsx_rel = f"templates{SLASH}{slug}.xlsx"
 
     os.makedirs("tools", exist_ok=True)
     with open(html_rel, "w", encoding="utf-8") as f:
-        f.write(build_html(spec, xlsx_rel))
+        f.write(build_html(spec))
 
     build_xlsx(xlsx_rel, spec)
 
@@ -196,8 +203,8 @@ Return ONLY valid JSON with these exact keys:
         "promo_hook": spec["promo_hook"],
         "html_path": html_rel,
         "xlsx_path": xlsx_rel,
-        "live_url": f"{SITE_BASE}/{html_rel}",
-        "xlsx_url": f"{SITE_BASE}/{xlsx_rel}"
+        "live_url": make_url("karanking222-prog.github.io", "smart-tools-vault", "tools", f"{slug}.html"),
+        "xlsx_url": make_url("karanking222-prog.github.io", "smart-tools-vault", "templates", f"{slug}.xlsx")
     }
     save_json("pending_post.json", pending_data)
 
@@ -210,7 +217,7 @@ Return ONLY valid JSON with these exact keys:
             f"Reply YES to publish live to GitHub Pages, post to your Telegram Channel, and update RSS."
         )
         requests.post(
-            u(f"api.telegram.org/bot{TG_BOT_TOKEN}/sendMessage"),
+            make_url("api.telegram.org", f"bot{TG_BOT_TOKEN}", "sendMessage"),
             json={"chat_id": TG_CHAT_ID, "text": msg},
             timeout=20
         )
