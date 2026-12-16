@@ -11,6 +11,18 @@
       "xlsx_path": "templates/uk-eu-digital-nomad-tax-exposure-calculator.xlsx",
       "live_url": "https://karanking222-prog.github.io/smart-tools-vault/tools/uk-eu-digital-nomad-tax-exposure-calculator.html",
       "xlsx_url": "https://karanking222-prog.github.io/smart-tools-vault/templates/uk-eu-digital-nomad-tax-exposure-calculator.xlsx"
+    },
+    {
+      "status": "pending",
+      "date": "2026-12-16",
+      "slug": "eu-vat-reverse-charge-cashflow-gap-calculator",
+      "title": "EU VAT Reverse Charge Cashflow Gap Calculator",
+      "subtitle": "Calculate cash timing friction and working capital impact when invoicing B2B clients across the EU from the UK or Europe.",
+      "promo_hook": "Tired of EU B2B cross-border VAT rules messing up your freelance cashflow? Check out our brand-new Reverse Charge Cashflow Gap Calculator to model your exact working capital delays in seconds.",
+      "html_path": "tools/eu-vat-reverse-charge-cashflow-gap-calculator.html",
+      "xlsx_path": "templates/eu-vat-reverse-charge-cashflow-gap-calculator.xlsx",
+      "live_url": "https://karanking222-prog.github.io/smart-tools-vault/tools/eu-vat-reverse-charge-cashflow-gap-calculator.html",
+      "xlsx_url": "https://karanking222-prog.github.io/smart-tools-vault/templates/eu-vat-reverse-charge-cashflow-gap-calculator.xlsx"
     }
   ]
 }
