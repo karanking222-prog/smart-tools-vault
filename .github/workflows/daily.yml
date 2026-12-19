@@ -31,8 +31,19 @@ jobs:
           GUMROAD_URL: ${{ secrets.GUMROAD_URL }}
         run: python approve_post.py
 
+      - name: Check IST schedule window
+        id: time_gate
+        run: |
+          IST_HOUR=$(TZ='Asia/Kolkata' date +%H)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$IST_HOUR" -ge 14 ]; then
+            echo "can_generate=true" >> $GITHUB_OUTPUT
+          else
+            echo "can_generate=false" >> $GITHUB_OUTPUT
+          fi
+
       - name: Generate new calculator and Excel template
         env:
+          CAN_GENERATE: ${{ steps.time_gate.outputs.can_generate }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
