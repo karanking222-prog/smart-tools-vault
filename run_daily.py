@@ -99,6 +99,10 @@ def main():
         print("Already published today.")
         return
 
+    if os.environ.get("CAN_GENERATE", "true").strip().lower() != "true":
+        print("Outside IST schedule window.")
+        return
+
     history = load_json("history.json", {"tools": []})
     used_titles = [t["title"] for t in history.get("tools", [])]
     prompt = (
