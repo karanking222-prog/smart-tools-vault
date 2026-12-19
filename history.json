@@ -48,6 +48,19 @@
       "prompt_message_id": 277,
       "live_url": "https://karanking222-prog.github.io/smart-tools-vault/tools/uk-ir35-contractor-take-home-comparator.html",
       "xlsx_url": "https://karanking222-prog.github.io/smart-tools-vault/templates/uk-ir35-contractor-take-home-comparator.xlsx"
+    },
+    {
+      "status": "pending",
+      "date": "2026-12-19",
+      "slug": "uk-eu-freelance-equipment-depreciation-scheduler",
+      "title": "UK/EU Freelance Equipment Depreciation Scheduler",
+      "subtitle": "Calculate annual tax-deductible depreciation for laptops, monitors, and furniture using the straight-line method.",
+      "promo_hook": "Stop guessing your tax deductions! \ud83d\udcc9 Use this free tool to calculate accurate annual depreciation for your freelance equipment and maximize your take-home pay. Perfect for UK & EU remote workers preparing their self-assessment. #FreelanceFinance #TaxTips",
+      "html_path": "tools/uk-eu-freelance-equipment-depreciation-scheduler.html",
+      "xlsx_path": "templates/uk-eu-freelance-equipment-depreciation-scheduler.xlsx",
+      "prompt_message_id": 356,
+      "live_url": "https://karanking222-prog.github.io/smart-tools-vault/tools/uk-eu-freelance-equipment-depreciation-scheduler.html",
+      "xlsx_url": "https://karanking222-prog.github.io/smart-tools-vault/templates/uk-eu-freelance-equipment-depreciation-scheduler.xlsx"
     }
   ]
 }
